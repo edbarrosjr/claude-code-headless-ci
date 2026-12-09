@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Substituto do Claude Code para testar o script no CI sem chave nem custo.
+# Consome o stdin e devolve um JSON no mesmo formato de `claude -p --output-format json`.
+cat > /dev/null
+if [ "${FAKE_CLAUDE_FAIL:-}" = "1" ]; then
+  printf '%s\n' '{"type":"result","is_error":true,"result":"falha simulada"}'
+else
+  printf '%s\n' '{"type":"result","is_error":false,"result":"## Resumo\nRevisão simulada.","total_cost_usd":0}'
+fi

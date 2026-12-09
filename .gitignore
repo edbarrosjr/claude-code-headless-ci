@@ -1,0 +1,16 @@
+# Saídas locais
+out/
+*.log
+
+# Claude Code
+.claude/settings.local.json
+
+# Segredos
+.env
+.env.*
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/
+node_modules/
