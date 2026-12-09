@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tipo", "prioridade", "resumo", "falta_informacao", "pergunta"],
+  "properties": {
+    "tipo": {
+      "type": "string",
+      "enum": ["bug", "melhoria", "duvida", "documentacao", "invalida"]
+    },
+    "prioridade": {
+      "type": "string",
+      "enum": ["alta", "media", "baixa"]
+    },
+    "resumo": {
+      "type": "string",
+      "description": "Uma frase neutra sobre o que a issue relata."
+    },
+    "falta_informacao": {
+      "type": "boolean",
+      "description": "True quando não dá para agir sem mais detalhes do autor."
+    },
+    "pergunta": {
+      "type": "string",
+      "description": "A pergunta a fazer ao autor quando falta informação; vazio caso contrário."
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"result","subtype":"success","is_error":false,"num_turns":1,"total_cost_usd":0.002,"result":"ok","structured_output":{"tipo":"bug","prioridade":"alta","resumo":"O script falha quando o diff é vazio.","falta_informacao":false,"pergunta":""}}

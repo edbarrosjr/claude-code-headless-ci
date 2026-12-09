@@ -1,9 +1,24 @@
 #!/usr/bin/env bash
-# Substituto do Claude Code para testar o script no CI sem chave nem custo.
-# Consome o stdin e devolve um JSON no mesmo formato de `claude -p --output-format json`.
-cat > /dev/null
-if [ "${FAKE_CLAUDE_FAIL:-}" = "1" ]; then
-  printf '%s\n' '{"type":"result","is_error":true,"result":"falha simulada"}'
+# Substituto do Claude Code para testar os scripts no CI, sem chave nem custo.
+#
+# Registra os argumentos e o stdin recebidos (para os testes conferirem o que foi enviado)
+# e devolve um JSON no formato de `claude -p --output-format json`.
+#   FAKE_CLAUDE_LOG      pasta onde gravar args.txt e stdin.txt
+#   FAKE_CLAUDE_CENARIO  nome de um arquivo em tests/cenarios/ (sem .json)
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ -n "${FAKE_CLAUDE_LOG:-}" ]; then
+  mkdir -p "$FAKE_CLAUDE_LOG"
+  printf '%s\n' "$@" > "$FAKE_CLAUDE_LOG/args.txt"
+  cat > "$FAKE_CLAUDE_LOG/stdin.txt"
 else
-  printf '%s\n' '{"type":"result","is_error":false,"result":"## Resumo\nRevisão simulada.","total_cost_usd":0}'
+  cat > /dev/null
 fi
+
+case "${FAKE_CLAUDE_CENARIO:-}" in
+  falha-do-binario) echo "falha simulada" >&2; exit 1 ;;
+  nao-json) echo "isto não é json" ;;
+  *) cat "$DIR/cenarios/${FAKE_CLAUDE_CENARIO}.json" ;;
+esac

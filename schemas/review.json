@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resumo", "veredito", "problemas"],
+  "properties": {
+    "resumo": {
+      "type": "string",
+      "description": "Uma ou duas frases sobre o que o PR faz."
+    },
+    "veredito": {
+      "type": "string",
+      "enum": ["aprovar", "comentar", "bloquear"]
+    },
+    "problemas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["arquivo", "linha", "gravidade", "descricao", "sugestao"],
+        "properties": {
+          "arquivo": {"type": "string"},
+          "linha": {"type": "integer"},
+          "gravidade": {"type": "string", "enum": ["bloqueante", "importante", "menor"]},
+          "descricao": {"type": "string"},
+          "sugestao": {"type": "string"}
+        }
+      }
+    }
+  }
+}
