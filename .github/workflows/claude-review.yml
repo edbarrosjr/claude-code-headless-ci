@@ -1,6 +1,7 @@
 name: Revisão headless
 
-# Roda o Claude Code sem interação em cada PR e publica a revisão como comentário.
+# Roda o Claude Code sem interação em cada PR, publica a revisão como comentário e
+# reprova o check quando há problema bloqueante.
 # Requer o secret ANTHROPIC_API_KEY. Sem ele, o job é pulado.
 
 on:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   review:
-    # PRs de forks não recebem secrets; evita rodar à toa.
+    # PRs de forks não recebem secrets, e o código deles não é confiável.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -43,15 +44,36 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: npm install -g @anthropic-ai/claude-code
       - name: Rodar revisão
+        id: review
         if: steps.guard.outputs.skip != 'true'
         env:
           BASE_REF: origin/${{ github.event.pull_request.base.ref }}
-        run: scripts/review.sh "$BASE_REF"
+          FALHAR_SE_BLOQUEAR: "1"
+          MAX_BUDGET_USD: "1.00"
+        run: |
+          set +e
+          scripts/review.sh "$BASE_REF"
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
       - name: Publicar comentário
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.skip != 'true' && hashFiles('out/review.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           cat out/review.md >> "$GITHUB_STEP_SUMMARY"
           gh pr comment "$PR_NUMBER" --body-file out/review.md --edit-last --create-if-none
+      - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.skip != 'true' && hashFiles('out/review.json') != ''
+        with:
+          name: revisao
+          path: out/
+      - name: Resultado
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          RC: ${{ steps.review.outputs.rc }}
+        run: |
+          case "$RC" in
+            0) echo "Revisão sem bloqueios." ;;
+            2) echo "::error::A revisão encontrou problema bloqueante."; exit 1 ;;
+            *) echo "::error::A execução headless falhou (código $RC)."; exit 1 ;;
+          esac

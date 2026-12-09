@@ -14,8 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ShellCheck
-        run: shellcheck scripts/*.sh tests/*.sh tests/fake-claude
+        run: shellcheck -x scripts/*.sh tests/run.sh tests/fake-claude
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
+      - name: Schemas e cenários são JSON válido
+        run: jq -e . schemas/*.json tests/cenarios/*.json > /dev/null
       - name: Testes dos scripts (sem chamar a API)
-        run: tests/test_review.sh
+        run: tests/run.sh
